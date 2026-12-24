@@ -5,6 +5,8 @@ date: 2025-08-31T07:44:47Z
 medium: https://medium.com/@codebyaadi/from-gemini-to-ci-cd-building-and-testing-a-rag-api-with-fastapi-and-github-actions-d9ee32923979
 ---
 
+_Updated in December 2026: the code now uses Google’s current Python SDK (`google-genai`) and models, because the ones in the original version were shut down._
+
 The world is buzzing with applications powered by Large Language Models (LLMs) like Google Gemini. We see incredible demos, often born from the creative chaos of a Jupyter Notebook. But there’s a huge gap between a notebook and a robust, production-ready application. How do you ensure your brilliant RAG (Retrieval-Augmented Generation) logic doesn’t silently break with the next commit? How do you move from experimentation to engineering?
 
 The answer lies in bridging the world of AI development with modern DevOps practices. In this tutorial, we’ll do exactly that. We will build a smart RAG API using Google Gemini and FastAPI. Then, we’ll go a step further and create a complete, automated CI (Continuous Integration) pipeline using GitHub Actions. This pipeline will test our application on every single push, ensuring its reliability and integrity while handling sensitive API keys with professional-grade security.
@@ -21,7 +23,7 @@ The answer lies in bridging the world of AI development with modern DevOps pract
 
 Before we begin, make sure you have the following tools installed and configured:
 
-- **Python 3.9+** and `pip`
+- **Python 3.11+** and `pip`
 - **Git** for version control
 - A **GitHub account**
 - Your favorite **code editor** (e.g., VS Code)
@@ -64,8 +66,8 @@ You’ll know it’s active because your terminal prompt will be prefixed with `
 
 Our RAG system will have two core components, both powered by Gemini: a Retriever and a Generator.
 
-1. **The Retriever**: This component finds relevant information from our knowledge base. We’ll use a local text file for knowledge, the **Gemini embedding model** (`models/embedding-001`) to create numerical vectors of our text, and an in-memory ChromaDB vector store for efficient search.
-2. **The Generator**: This is our generative LLM, **Google Gemini** (`gemini-1.5-flash-002`). It will take the user's question and the retrieved context to generate a coherent answer.
+1. **The Retriever**: This component finds relevant information from our knowledge base. We’ll use a local text file for knowledge, the **Gemini embedding model** (`gemini-embedding-2`) to create numerical vectors of our text, and an in-memory ChromaDB vector store for efficient search.
+2. **The Generator**: This is our generative LLM, **Google Gemini** (`gemini-3.8-flash`). It will take the user's question and the retrieved context to generate a coherent answer.
 
 First, create a simple text file named `knowledge_base.txt`.
 
@@ -80,8 +82,10 @@ Next, let’s build the Python service that orchestrates the RAG logic. Create a
 
 ```python
 import os
-import google.generativeai as genai
+
 from chromadb import Client as ChromaClient
+from google import genai
+from google.genai import types
 
 
 class RAGService:
@@ -89,15 +93,25 @@ class RAGService:
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
             raise ValueError("GEMINI_API_KEY environment variable not set.")
-        genai.configure(api_key=api_key)
+        self.client = genai.Client(api_key=api_key)
 
-        self.generative_model = genai.GenerativeModel("gemini-1.5-flash-002")
-        self.embedding_model_name = "models/embedding-001"
+        self.generative_model_name = "gemini-3.8-flash"
+        self.embedding_model_name = "gemini-embedding-2"
 
         self.chroma_client = ChromaClient()
         self.collection = self.chroma_client.create_collection(name="knowledge_base")
 
         self._load_and_embed_knowledge_base()
+
+    def _embed(self, texts: list[str]) -> list[list[float]]:
+        """Returns one embedding for each text."""
+        response = self.client.models.embed_content(
+            model=self.embedding_model_name,
+            # A plain list of strings would be merged into a single embedding,
+            # so each text gets its own Content object.
+            contents=[types.Content(parts=[types.Part(text=t)]) for t in texts],
+        )
+        return [embedding.values for embedding in response.embeddings]
 
     def _load_and_embed_knowledge_base(self):
         """Loads the knowledge base from a file and stores embeddings."""
@@ -106,12 +120,9 @@ class RAGService:
                 documents = [line.strip() for line in f.readlines() if line.strip()]
 
             print(f"Embedding {len(documents)} document(s)...")
-            response = genai.embed_content(
-                model=self.embedding_model_name,
-                content=documents,
-                task_type="retrieval_document",
+            embeddings = self._embed(
+                [f"title: none | text: {doc}" for doc in documents]
             )
-            embeddings = response["embedding"]
 
             self.collection.add(
                 embeddings=embeddings,
@@ -121,15 +132,13 @@ class RAGService:
             print("Knowledge base loaded and embedded successfully.")
         except Exception as e:
             print(f"An error occurred while loading the knowledge base: {e}")
+            raise
 
     def answer_question(self, question: str) -> str:
         """Answers a question using the RAG pattern."""
-        question_embedding_response = genai.embed_content(
-            model=self.embedding_model_name,
-            content=question,
-            task_type="retrieval_query",
+        [question_embedding] = self._embed(
+            [f"task: question answering | query: {question}"]
         )
-        question_embedding = question_embedding_response["embedding"]
 
         results = self.collection.query(
             query_embeddings=[question_embedding], n_results=2
@@ -148,12 +157,17 @@ class RAGService:
         """
 
         try:
-            response = self.generative_model.generate_content(prompt)
+            response = self.client.models.generate_content(
+                model=self.generative_model_name,
+                contents=prompt,
+            )
             return response.text
         except Exception as e:
             print(f"Error generating content with Gemini: {e}")
             return "Sorry, I encountered an error while generating the answer."
 ```
+
+Two details matter in `_embed`. This model merges a plain list of strings into one embedding, so we wrap each text in its own `Content` object to get one embedding per line. And instead of a task setting, it reads the task from the text itself, which is why documents start with `title: none | text:` and questions with `task: question answering | query:`.
 
 ## Step 3: Building the FastAPI Endpoint
 
@@ -215,11 +229,17 @@ async def query_rag(request: QueryRequest):
 
 Automated tests are non-negotiable for robust applications. We will **mock** the external Gemini API calls to ensure our tests are fast, free, and completely deterministic. This allows us to validate our application’s logic in isolation.
 
+One thing to watch: `main.py` creates the RAG service as soon as it is imported, and that would call Gemini. So the test swaps the service for a stand-in before importing the app.
+
 Create a file named `test_main.py`.
 
 ```python
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
-from main import app
+
+with patch("rag_service.RAGService"):
+    from main import app
 
 client = TestClient(app)
 
@@ -280,12 +300,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
-    - name: Set up Python 3.9
-      uses: actions/setup-python@v5
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v7
       with:
-        python-version: 3.9
+        python-version: "3.12"
 
     - name: Install dependencies
       run: |
@@ -321,7 +341,7 @@ fastapi
 uvicorn[standard]
 pydantic
 python-dotenv
-google-generativeai
+google-genai
 chromadb
 pytest
 httpx
