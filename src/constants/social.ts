@@ -1,5 +1,5 @@
-import type { ComponentType, SVGProps } from 'react';
 import {
+  type Icon,
   GithubIcon,
   LinkedinIcon,
   XIcon,
@@ -10,7 +10,7 @@ export interface SocialLink {
   name: string;
   handle: string;
   url: string;
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  icon: Icon;
 }
 
 export const socials: SocialLink[] = [
@@ -40,13 +40,6 @@ export const socials: SocialLink[] = [
   },
 ];
 
-/** Featured separately from `socials` — the Shorts section gets its own card. */
-export const youtube = {
-  url: 'https://www.youtube.com/@codebyaadi',
-  handle: '@codebyaadi',
-  line: 'Quick builds, real debugging sessions and the occasional rant about tabs vs. spaces — no scripts, no filler.',
-};
-
 /** Preferred way to reach out. */
 export const contactNote =
-  'I work full-time at BrainFog, so I’m not looking for a new role — but I’m always up for a good problem: a side project to build, a system to untangle, or an idea worth pairing on. A direct message on X with a real question is the fastest way in. Cold sales pitches get ignored.';
+  'Bring me an agent that needs guardrails, a system to untangle, or an idea you want to think through. I work full-time and I’m not looking for a new role, but I’m always up for an interesting problem. Send a message with a real question and we’ll start there.';

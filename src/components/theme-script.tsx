@@ -1,10 +1,8 @@
 /**
- * Blocking script that runs before first paint: marks the document as
- * JS-enabled (so scroll-reveal styles activate) and applies the stored theme.
- * Dark is the default; `.light` is only added when the visitor has explicitly
- * chosen the light theme.
+ * Runs before first paint so the page never flashes the wrong theme. Follows
+ * the operating system unless the visitor has picked a theme themselves.
  */
-const script = `(function(){try{var d=document.documentElement;d.classList.add('js');if(localStorage.getItem('theme')==='light'){d.classList.add('light');}}catch(e){}})();`;
+const script = `(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}})();`;
 
 export function ThemeScript() {
   return <script dangerouslySetInnerHTML={{ __html: script }} />;

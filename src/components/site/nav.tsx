@@ -1,106 +1,41 @@
-'use client';
-
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useMemo } from 'react';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { routeNav, sectionNav } from '@/constants';
-import { useActiveSection } from '@/hooks/use-active-section';
+import { sectionNav } from '@/constants';
 import { cn } from '@/lib/utils';
-import { openPalette } from './command-palette';
+import { ThemeToggle } from '@/components/theme-toggle';
 
-/**
- * Fixed top bar: the drawing set's running header. It names the sheet you
- * are on, and its bottom edge fills as you scroll. On small screens the
- * links collapse into the command palette, which doubles as the menu.
- */
+/** Wordmark, section links and the theme toggle. Small enough to need no menu. */
 export function Nav() {
-  const pathname = usePathname();
-  const ids = useMemo(() => sectionNav.map((s) => s.id), []);
-  const active = useActiveSection(ids);
-  const onHome = pathname === '/';
-  const links = sectionNav.filter((s) => s.id !== 'home' && s.id !== 'faq');
-  const sheet = sectionNav.findIndex((s) => s.id === active);
-
   return (
-    <header className='border-border-strong bg-background/85 fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md'>
-      <div className='mx-auto flex h-14 max-w-[90rem] items-center gap-4 px-5 sm:px-8'>
+    <header className='bg-background/85 sticky top-0 z-40 backdrop-blur-md'>
+      <div className='container-page flex min-h-16 flex-wrap items-center justify-between gap-x-1'>
         <Link
-          href='/#home'
-          className='aside text-2xl leading-none'
-          aria-label='Aditya Rajbhar — home'
+          href='/'
+          className='inline-flex min-h-11 items-center text-xl font-extrabold tracking-[-0.04em]'
         >
-          aadi<span className='text-accent'>.</span>
+          aadi<span className='text-brand'>.</span>
+          <span className='sr-only'> Aditya Rajbhar, home</span>
         </Link>
-
-        {onHome && sheet >= 0 ? (
-          <span className='label border-border-strong hidden items-center gap-2 border-l pl-4 md:inline-flex'>
-            <span className='text-accent-text tabular-nums'>
-              Sheet {String(sheet + 1).padStart(2, '0')}
-              <span className='opacity-60'>
-                {' '}
-                / {String(sectionNav.length).padStart(2, '0')}
-              </span>
-            </span>
-            <span className='text-foreground'>{sectionNav[sheet].label}</span>
-          </span>
-        ) : null}
-
-        <nav
-          aria-label='Primary'
-          className='ml-auto hidden items-center gap-6 lg:flex'
-        >
-          {links.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={onHome && active === item.id ? 'true' : undefined}
-              className={cn(
-                'label link-underline pb-0.5 transition-colors',
-                onHome && active === item.id
-                  ? 'link-underline-active text-foreground'
-                  : 'hover:text-foreground'
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-          {routeNav.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={cn(
-                'label link-underline pb-0.5 transition-colors',
-                pathname.startsWith(item.href)
-                  ? 'link-underline-active text-foreground'
-                  : 'hover:text-foreground'
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className='ml-auto flex items-center gap-2 lg:ml-2'>
-          <button
-            type='button'
-            onClick={openPalette}
-            aria-label='Open command menu'
-            className='label border-border-strong hover:bg-foreground hover:text-background inline-flex h-9 items-center gap-2 border px-3 transition-colors'
+        <div className='flex flex-wrap items-center sm:gap-2'>
+          <nav
+            aria-label='Main'
+            className='flex flex-wrap items-center sm:gap-2'
           >
-            <span className='lg:hidden'>Menu</span>
-            <span className='hidden lg:inline'>Jump to</span>
-            <kbd className='hidden font-mono text-[0.625rem] tracking-normal opacity-70 sm:inline'>
-              Ctrl K
-            </kbd>
-          </button>
-          <ThemeToggle className='border-border-strong hover:bg-foreground hover:text-background rounded-none' />
+            {sectionNav.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={cn(
+                  'text-muted hover:text-foreground min-h-11 items-center px-1 text-sm font-medium transition-colors duration-150 min-[360px]:px-2 sm:px-3',
+                  item.wideOnly ? 'hidden sm:inline-flex' : 'inline-flex'
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <ThemeToggle />
         </div>
       </div>
-      <div
-        className='scroll-progress bg-accent absolute inset-x-0 -bottom-px h-[2px]'
-        aria-hidden
-      />
     </header>
   );
 }

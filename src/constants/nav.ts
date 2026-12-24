@@ -2,20 +2,14 @@ export interface NavItem {
   id: string;
   label: string;
   href: string;
+  /** Hidden on phones, where the header has no room for it. */
+  wideOnly?: boolean;
 }
 
-/** In-page sections tracked for active-link highlighting, in page order. */
+/** Header links, in page order. */
 export const sectionNav: NavItem[] = [
-  { id: 'home', label: 'Cover', href: '/#home' },
-  { id: 'about', label: 'Profile', href: '/#about' },
-  { id: 'projects', label: 'Systems', href: '/#projects' },
-  { id: 'experience', label: 'Revisions', href: '/#experience' },
-  { id: 'skills', label: 'Stack', href: '/#skills' },
-  { id: 'faq', label: 'Notes', href: '/#faq' },
-  { id: 'contact', label: 'Contact', href: '/#contact' },
-];
-
-/** Extra links shown in the nav that route elsewhere. */
-export const routeNav: NavItem[] = [
-  { id: 'blog', label: 'Blog', href: '/blog' },
+  { id: 'projects', label: 'Work', href: '/#projects' },
+  { id: 'experience', label: 'Experience', href: '/#experience' },
+  { id: 'about', label: 'About', href: '/#about' },
+  { id: 'writing', label: 'Writing', href: '/blog', wideOnly: true },
 ];

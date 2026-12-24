@@ -6,47 +6,48 @@ export interface ProjectLink {
 export interface Project {
   slug: string;
   name: string;
-  year: string;
-  category: string;
-  /** Honest state of the project, shown next to the category. */
+  /** Honest state of the project. */
   status: string;
   tagline: string;
+  /** Two or three short sentences, shown on the page. */
+  summary: string;
+  /** Longer version, used in structured data. */
   description: string;
+  /** Shown for the featured (first) project. */
   highlights: string[];
   stack: string[];
-  /** Optional real screenshot; otherwise a designed cover is rendered. */
-  image?: string;
-  /** No Source link means the repo is private; the card says so. */
+  /** No Source link means the repo is private. */
   links: ProjectLink[];
 }
 
 /**
- * Featured work — only projects with real depth behind them. Copy is drawn
- * from each repo's own README / description; nothing is invented.
+ * Featured work. Copy is drawn from each repo's README, code or live site;
+ * nothing is invented.
  */
 export const projects: Project[] = [
   {
     slug: 'upzy',
     name: 'Upzy',
-    year: '2026',
-    category: 'Platform',
     status: 'In development',
     tagline: 'Know it’s down before your customers do',
+    summary:
+      'Upzy checks your sites every minute and scans what they expose to the internet. Its AI explains what broke, suggests the likely cause and drafts the postmortem.',
     description:
-      'Uptime monitoring and external attack-surface security for small teams, in one tool. Checks run every minute, passive scans grade each site A to F, and every finding comes with the exact fix for your stack and a Verify fix button.',
+      'Uptime monitoring and external attack-surface security for small teams. Event-driven workers run checks and scans, a read-only MCP server opens the data to AI tools, and opt-in AI explains findings, triages incidents and drafts postmortems.',
     highlights: [
-      'HTTP, TCP, DNS and SSL checks, heartbeats, and public status pages with custom domains',
-      'Passive scans for certificates, headers, SPF/DMARC, subdomain takeover and CVEs ranked with CISA KEV and EPSS',
-      'SSRF-safe probes that pin the resolved address at connect time; opt-in AI on your own key',
+      'A read-only MCP server, so tools like Claude Code can query your monitoring',
+      'Finds past incidents that failed the same way, using vector search in Postgres',
+      'Alerts never depend on AI: if a model is down, you still get told',
     ],
     stack: [
+      'TypeScript',
+      'Go',
       'Bun',
-      'Turborepo',
       'ElysiaJS',
       'Next.js',
       'PostgreSQL',
-      'Drizzle',
-      'Better Auth',
+      'pgvector',
+      'MCP',
     ],
     links: [
       { label: 'Live', href: 'https://upzy.codebyaadi.com' },
@@ -54,65 +55,33 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: 'lookfar',
-    name: 'Lookfar',
-    year: '2026',
-    category: 'AI agents',
-    status: 'In development',
-    tagline: 'Agents that look far, so you don’t have to',
-    description:
-      'Self-hosted watcher agents you can leave running. Describe what to watch in plain language and Lookfar checks pages, feeds and repos on a schedule, reports only what matters, and asks before it acts on your behalf. It grew out of Feedoku, my earlier RSS aggregator.',
-    highlights: [
-      'No change, no tokens: a free fetch, normalise, hash and diff gate runs before any model is called',
-      'Anything with side effects waits in an approvals inbox with the exact payload shown',
-      'Postgres job queue on FOR UPDATE SKIP LOCKED, SSRF-guarded fetcher, hashed API tokens',
-    ],
-    stack: [
-      'Go',
-      'SvelteKit',
-      'PostgreSQL',
-      'pgvector',
-      'Better Auth',
-      'Docker',
-    ],
-    links: [
-      { label: 'Live', href: 'https://lookfar.codebyaadi.com' },
-      { label: 'Source', href: 'https://github.com/codebyaadi/lookfar' },
-    ],
-  },
-  {
-    slug: 'avni',
-    name: 'Avni',
-    year: '2026',
-    category: 'Voice AI',
+    slug: 'dharini',
+    name: 'Dharini',
     status: 'In development',
     tagline: 'A voice layer for everything you own',
+    summary:
+      'A voice assistant with a Rust core and an Android app. It detects speech and runs simple commands on the phone. The rest goes to a model you choose, with a hard cap on spending.',
     description:
-      'A speech-first personal assistant that answers in about a second, acts on your devices and services, and asks before anything risky. An Android app talks to a single Rust core that routes each request to the cheapest model tier that can handle it.',
-    highlights: [
-      'Measured over 117 real turns: p50 about 1.0 s from speech-to-text done to first reply text',
-      'Tiered router: on-device rules, then a fast LLM, then a strong LLM, then background agent jobs',
-      'Every STT, TTS and LLM is a swappable provider; tools and skills plug in over MCP',
-    ],
-    stack: ['Rust', 'Kotlin', 'Android', 'MCP', 'SQLite', 'Astro'],
+      'A speech-first personal assistant. An Android app detects speech and runs simple commands on the device; a Rust core handles speech-to-text, language models with fallbacks, memory, tool calls over MCP and a cost ledger with daily and monthly caps.',
+    highlights: [],
+    stack: ['Rust', 'Kotlin', 'Android', 'MCP', 'Protobuf', 'SQLite'],
     links: [{ label: 'Live', href: 'https://avni.codebyaadi.com' }],
   },
   {
-    slug: 'keel',
-    name: 'Keel',
-    year: '2026',
-    category: 'Infrastructure',
-    status: 'Open source',
-    tagline: 'The backbone every SaaS ends up rebuilding',
+    slug: 'tachyon-lab',
+    name: 'Tachyon Lab',
+    status: 'Early, open source',
+    tagline: 'Learn physics by running the experiment',
+    summary:
+      'Classical and quantum simulations that run entirely in your browser. You predict, run, then compare with the exact answer. A failing physics test blocks the build.',
     description:
-      'An opinionated Bun + Turborepo monorepo that wires up the boring-but-critical parts once — a typed API, auth with organisations and admin, transactional email, a shared component kit and a validated environment — so a real product can start on day one.',
-    highlights: [
-      'ElysiaJS API on Bun, Next.js App Router web app',
-      'Prisma 8 data layer, Better Auth with org + admin plugins',
-      'React Email via Resend, zod-validated env, oxlint / oxfmt',
+      'A free, open-source web lab of interactive classical and quantum mechanics simulations. A Rust solver compiled to WebAssembly runs in a Web Worker with a WebGL2 plot, and every solver is tested against analytic results.',
+    highlights: [],
+    stack: ['Rust', 'WebAssembly', 'WebGL2', 'SvelteKit'],
+    links: [
+      { label: 'Live', href: 'https://tachyon-lab.pages.dev' },
+      { label: 'Source', href: 'https://github.com/codebyaadi/tachyon-lab' },
     ],
-    stack: ['Bun', 'Turborepo', 'Next.js', 'ElysiaJS', 'Prisma', 'Better Auth'],
-    links: [{ label: 'Source', href: 'https://github.com/codebyaadi/keel' }],
   },
 ];
 
@@ -122,41 +91,17 @@ export interface MoreProject {
   href: string;
 }
 
-/** Smaller shipped things — each one is live or published. */
+/** Smaller open-source work. */
 export const moreProjects: MoreProject[] = [
   {
-    name: 'Vitube',
+    name: 'Keel',
     blurb:
-      'A live video streaming and sharing platform on the MERN stack with Cloudinary.',
-    href: 'https://vitube-streaming-platform.vercel.app/',
+      'A SaaS starter with sign-in, organisations, email and a typed API already wired up.',
+    href: 'https://github.com/codebyaadi/keel',
   },
   {
     name: 'utilstash',
-    blurb:
-      'A published TypeScript utility package — typed helpers, docs, and open to contributors.',
+    blurb: 'A published TypeScript package of small, typed helpers.',
     href: 'https://github.com/codebyaadi/utilstash',
-  },
-  {
-    name: 'Refine Dashboard',
-    blurb:
-      'A live admin panel on Refine + Ant Design over a NestJS GraphQL API.',
-    href: 'https://refine-dashboard-ant.netlify.app/',
-  },
-  {
-    name: 'movies-api',
-    blurb:
-      'A deployed REST API for movies and reviews, built with Spring Boot.',
-    href: 'https://github.com/codebyaadi/movies-api-springboot',
-  },
-  {
-    name: 'Chatpiece',
-    blurb:
-      'A deployed social app for posts and comments — Next.js, Prisma, PostgreSQL.',
-    href: 'https://chatpiece.vercel.app',
-  },
-  {
-    name: 'DALL·E Clone',
-    blurb: 'A live text-to-image generator wired to OpenAI’s DALL·E API.',
-    href: 'https://dalle-e-clone-rho.vercel.app/',
   },
 ];

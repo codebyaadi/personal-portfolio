@@ -1,3 +1,5 @@
+import { getHostedPosts, type HostedPost } from '@/lib/posts';
+
 interface HashnodePostResponse {
   data?: {
     user?: {
@@ -37,23 +39,46 @@ export interface BlogPost {
   coverImage: {
     url: string | null;
   } | null;
-  platform: 'Hashnode' | 'Medium';
+  /** Null when the post is hosted here; its url is then a path on this site. */
+  platform: 'Hashnode' | 'Medium' | null;
 }
 
 const USERNAME = 'codebyaadi';
 const HASHNODE_API_URL = 'https://gql.hashnode.com';
+export const MEDIUM_URL = `https://medium.com/@${USERNAME}`;
 const MEDIUM_RSS_URL = `https://medium.com/feed/@${USERNAME}`;
 
+/** Posts hosted here, plus everything else from the feeds, newest first. */
 export async function getBlogPosts(): Promise<BlogPost[]> {
-  const [hashnodePosts, mediumPosts] = await Promise.all([
+  const [hosted, hashnodePosts, mediumPosts] = await Promise.all([
+    getHostedPosts(),
     fetchHashnodePosts(),
     fetchMediumPosts(),
   ]);
 
-  return [...hashnodePosts, ...mediumPosts].sort(
+  // A hosted post replaces its Medium copy. Ids survive a change of title.
+  const hostedIds = new Set(hosted.map((p) => p.medium && mediumId(p.medium)));
+  const elsewhere = mediumPosts.filter((p) => !hostedIds.has(mediumId(p.url)));
+
+  return [...hosted.map(toHostedPost), ...hashnodePosts, ...elsewhere].sort(
     (a, b) =>
       new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );
+}
+
+/** The id Medium puts at the end of every post's address. */
+const mediumId = (url: string) => url.split('-').at(-1) ?? url;
+
+function toHostedPost(post: HostedPost): BlogPost {
+  return {
+    title: post.title,
+    subtitle: post.description,
+    url: `/blog/${post.slug}`,
+    views: 0,
+    publishedAt: post.date,
+    coverImage: null,
+    platform: null,
+  };
 }
 
 function isValidHashnodePost(post: unknown): post is BlogPost {
@@ -72,9 +97,10 @@ function isValidMediumRssItem(item: unknown): item is MediumRssItem {
   if (typeof item !== 'object' || item === null) return false;
   const i = item as Partial<MediumRssItem>;
   return (
-    typeof i.title === 'string' &&
+    Boolean(i.title) &&
     typeof i.link === 'string' &&
-    typeof i.pubDate === 'string'
+    i.link.startsWith('https://') &&
+    !Number.isNaN(Date.parse(i.pubDate ?? ''))
   );
 }
 
@@ -129,25 +155,75 @@ async function fetchHashnodePosts(): Promise<BlogPost[]> {
   }
 }
 
+/** Keeps the last good answer and refreshes it in the background each hour. */
+const cached = { next: { revalidate: 3600 } };
+
+/** Medium's own feed first, then a feed converter if Medium refuses. */
 async function fetchMediumPosts(): Promise<BlogPost[]> {
-  try {
-    const rssToJsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(MEDIUM_RSS_URL)}`;
-
-    const response = await fetch(rssToJsonUrl);
-    if (!response.ok) return [];
-
-    const data: MediumRssResponse = await response.json();
-
-    return (data.items ?? []).filter(isValidMediumRssItem).map((post) => ({
-      title: post.title,
-      subtitle: null,
-      url: post.link,
-      views: 0,
-      publishedAt: post.pubDate,
-      coverImage: post.thumbnail ? { url: post.thumbnail } : null,
-      platform: 'Medium' as const,
-    }));
-  } catch {
-    return [];
+  const reasons: string[] = [];
+  for (const read of [readMediumFeed, readMediumViaConverter]) {
+    try {
+      const items = (await read()).filter(isValidMediumRssItem);
+      if (items.length > 0) return items.map(toMediumPost);
+      reasons.push(`${read.name}: no posts`);
+    } catch (error) {
+      const cause = error instanceof Error ? (error.cause ?? error) : error;
+      reasons.push(`${read.name}: ${cause}`);
+    }
   }
+  console.warn('Medium posts could not be loaded.', reasons.join('; '));
+  return [];
+}
+
+function toMediumPost(item: MediumRssItem): BlogPost {
+  return {
+    title: item.title,
+    subtitle: null,
+    // Drop Medium's ?source= tracking.
+    url: item.link.split('?')[0],
+    views: 0,
+    publishedAt: item.pubDate,
+    coverImage: item.thumbnail ? { url: item.thumbnail } : null,
+    platform: 'Medium',
+  };
+}
+
+async function readMediumFeed(): Promise<MediumRssItem[]> {
+  const response = await fetch(MEDIUM_RSS_URL, {
+    ...cached,
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return parseRssItems(await response.text());
+}
+
+async function readMediumViaConverter(): Promise<MediumRssItem[]> {
+  const response = await fetch(
+    `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(MEDIUM_RSS_URL)}`,
+    { ...cached, signal: AbortSignal.timeout(8000) }
+  );
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data: MediumRssResponse = await response.json();
+  return data.items ?? [];
+}
+
+function parseRssItems(xml: string): MediumRssItem[] {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
+    // Post bodies can contain anything, so read only what comes before them.
+    const head = item.split('<content:encoded>')[0];
+    const read = (tag: string) =>
+      (head.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1] ?? '')
+        .replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;|&apos;/g, "'")
+        .replace(/&amp;/g, '&')
+        .trim();
+    return {
+      title: read('title'),
+      link: read('link'),
+      pubDate: read('pubDate') || item.match(/<pubDate>(.*?)</)?.[1] || '',
+    };
+  });
 }

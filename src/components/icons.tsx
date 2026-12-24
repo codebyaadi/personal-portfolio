@@ -1,131 +1,52 @@
-import type { SVGProps } from 'react';
-import {
-  siAmazonwebservices,
-  siAntdesign,
-  siApachekafka,
-  siAstro,
-  siKotlin,
-  siLangchain,
-  siRust,
-  siSqlite,
-  siSvelte,
-  siBun,
-  siCloudinary,
-  siDocker,
-  siDrizzle,
-  siExpress,
-  siFastapi,
-  siFirebase,
-  siGit,
-  siGithub,
-  siGo,
-  siGooglecloud,
-  siGooglegemini,
-  siGraphql,
-  siJavascript,
-  siLinkedin,
-  siMongodb,
-  siNestjs,
-  siNetlify,
-  siNextdotjs,
-  siNodedotjs,
-  siOpenai,
-  siPostgresql,
-  siPostman,
-  siPrisma,
-  siPython,
-  siReact,
-  siReactquery,
-  siRedis,
-  siShadcnui,
-  siSpringboot,
-  siSqlalchemy,
-  siTailwindcss,
-  siTurborepo,
-  siTypescript,
-  siVercel,
-  siX,
-  siAndroid,
-  siYoutube,
-  type SimpleIcon,
-} from 'simple-icons';
+import type { ComponentProps, ComponentType } from 'react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import ArrowUpRight01Data from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
+import AiBrain01Data from '@hugeicons/core-free-icons/AiBrain01Icon';
+import BrowserData from '@hugeicons/core-free-icons/BrowserIcon';
+import CloudData from '@hugeicons/core-free-icons/CloudIcon';
+import CodeData from '@hugeicons/core-free-icons/CodeIcon';
+import DatabaseData from '@hugeicons/core-free-icons/DatabaseIcon';
+import Github01Data from '@hugeicons/core-free-icons/Github01Icon';
+import Linkedin01Data from '@hugeicons/core-free-icons/Linkedin01Icon';
+import McpServerData from '@hugeicons/core-free-icons/McpServerIcon';
+import Moon02Data from '@hugeicons/core-free-icons/Moon02Icon';
+import Robot01Data from '@hugeicons/core-free-icons/Robot01Icon';
+import ServerStack01Data from '@hugeicons/core-free-icons/ServerStack01Icon';
+import SecurityCheckData from '@hugeicons/core-free-icons/SecurityCheckIcon';
+import Sun03Data from '@hugeicons/core-free-icons/Sun03Icon';
+import WorkflowSquare06Data from '@hugeicons/core-free-icons/WorkflowSquare06Icon';
+import NewTwitterData from '@hugeicons/core-free-icons/NewTwitterIcon';
+import YoutubeData from '@hugeicons/core-free-icons/YoutubeIcon';
+
+export type Icon = ComponentType<
+  Omit<ComponentProps<typeof HugeiconsIcon>, 'icon' | 'ref'>
+>;
 
 /**
- * Renders a Simple Icons glyph as a currentColor SVG. Brand colours are
- * intentionally dropped so tech chips stay monochrome and on-theme.
+ * Every icon on the site, all from Hugeicons (free, stroke rounded) so they
+ * share one grid and one line weight. Imported one by one to keep the other
+ * icons out of the build.
  */
-export function BrandIcon({
-  icon,
-  title,
-  ...props
-}: SVGProps<SVGSVGElement> & { icon: SimpleIcon; title?: string }) {
-  return (
-    <svg
-      viewBox='0 0 24 24'
-      fill='currentColor'
-      role='img'
-      aria-hidden={title ? undefined : true}
-      {...props}
-    >
-      {title ? <title>{title}</title> : null}
-      <path d={icon.path} />
-    </svg>
-  );
+function icon(data: IconSvgElement): Icon {
+  return function SiteIcon(props) {
+    return <HugeiconsIcon icon={data} strokeWidth={1.75} {...props} />;
+  };
 }
 
-const social = (icon: SimpleIcon, label: string) =>
-  function SocialIcon(props: SVGProps<SVGSVGElement>) {
-    return <BrandIcon icon={icon} title={label} {...props} />;
-  };
-
-export const GithubIcon = social(siGithub, 'GitHub');
-export const LinkedinIcon = social(siLinkedin, 'LinkedIn');
-export const XIcon = social(siX, 'X');
-export const YoutubeIcon = social(siYoutube, 'YouTube');
-
-/** Lookup for tech chips, keyed by the label used in constants. */
-export const techIcons: Record<string, SimpleIcon> = {
-  TypeScript: siTypescript,
-  JavaScript: siJavascript,
-  Python: siPython,
-  Go: siGo,
-  Rust: siRust,
-  Kotlin: siKotlin,
-  SvelteKit: siSvelte,
-  Astro: siAstro,
-  SQLite: siSqlite,
-  LangGraph: siLangchain,
-  React: siReact,
-  'Next.js': siNextdotjs,
-  Android: siAndroid,
-  'Tailwind CSS': siTailwindcss,
-  'shadcn/ui': siShadcnui,
-  'Ant Design': siAntdesign,
-  'React Query': siReactquery,
-  'Node.js': siNodedotjs,
-  NestJS: siNestjs,
-  Express: siExpress,
-  FastAPI: siFastapi,
-  'Spring Boot': siSpringboot,
-  GraphQL: siGraphql,
-  PostgreSQL: siPostgresql,
-  Firestore: siFirebase,
-  MongoDB: siMongodb,
-  Redis: siRedis,
-  Prisma: siPrisma,
-  Drizzle: siDrizzle,
-  SQLAlchemy: siSqlalchemy,
-  'Google Cloud': siGooglecloud,
-  AWS: siAmazonwebservices,
-  Docker: siDocker,
-  Turborepo: siTurborepo,
-  Bun: siBun,
-  Kafka: siApachekafka,
-  Vercel: siVercel,
-  Netlify: siNetlify,
-  Git: siGit,
-  Postman: siPostman,
-  'OpenAI API': siOpenai,
-  'Google Gemini': siGooglegemini,
-  Cloudinary: siCloudinary,
-};
+export const ArrowUpRightIcon = icon(ArrowUpRight01Data);
+export const BrainIcon = icon(AiBrain01Data);
+export const BrowserIcon = icon(BrowserData);
+export const CloudIcon = icon(CloudData);
+export const CodeIcon = icon(CodeData);
+export const DatabaseIcon = icon(DatabaseData);
+export const GithubIcon = icon(Github01Data);
+export const LinkedinIcon = icon(Linkedin01Data);
+export const McpIcon = icon(McpServerData);
+export const MoonIcon = icon(Moon02Data);
+export const RobotIcon = icon(Robot01Data);
+export const ServerIcon = icon(ServerStack01Data);
+export const ShieldCheckIcon = icon(SecurityCheckData);
+export const SunIcon = icon(Sun03Data);
+export const WorkflowIcon = icon(WorkflowSquare06Data);
+export const XIcon = icon(NewTwitterData);
+export const YoutubeIcon = icon(YoutubeData);

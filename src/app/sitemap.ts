@@ -1,21 +1,25 @@
 import type { MetadataRoute } from 'next';
 import { personal } from '@/constants';
+import { getBlogPosts } from '@/constants/blog';
+import { getHostedPosts } from '@/lib/posts';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+export const revalidate = 3600;
+
+/** Dates are given only where they are true: search engines ignore the rest. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [[latest], hosted] = await Promise.all([
+    getBlogPosts(),
+    getHostedPosts(),
+  ]);
   return [
-    {
-      url: personal.url,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 1,
-      images: [`${personal.url}/opengraph-image`],
-    },
+    { url: personal.url, images: [`${personal.url}/me.jpeg`] },
     {
       url: `${personal.url}/blog`,
-      lastModified,
-      changeFrequency: 'weekly',
-      priority: 0.7,
+      ...(latest && { lastModified: new Date(latest.publishedAt) }),
     },
+    ...hosted.map((p) => ({
+      url: `${personal.url}/blog/${p.slug}`,
+      lastModified: new Date(p.date),
+    })),
   ];
 }
