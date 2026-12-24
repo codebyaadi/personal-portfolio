@@ -1,30 +1,16 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Geist, Geist_Mono } from 'next/font/google';
+import { Sora } from 'next/font/google';
 import Script from 'next/script';
 
-import { CommandPalette } from '@/components/site/command-palette';
 import { Nav } from '@/components/site/nav';
-import { HashScroll } from '@/components/hash-scroll';
-import { RevealObserver } from '@/components/reveal-observer';
 import { ThemeScript } from '@/components/theme-script';
 import { personal, socials } from '@/constants';
 import './globals.css';
 
-const fraunces = Fraunces({
+const sora = Sora({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
-  axes: ['opsz', 'SOFT', 'WONK'],
-  variable: '--font-fraunces',
+  variable: '--font-sora',
   display: 'swap',
-});
-const geist = Geist({
-  subsets: ['latin'],
-  variable: '--font-geist',
-  display: 'swap',
-});
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-geist-mono',
 });
 
 const title = `${personal.name} — ${personal.role}`;
@@ -40,18 +26,19 @@ export const metadata: Metadata = {
   keywords: [
     'Aditya Rajbhar',
     'codebyaadi',
-    'software engineer',
-    'full-stack developer',
-    'Next.js developer',
-    'React developer',
-    'TypeScript',
-    'Kotlin',
-    'Android developer',
-    'Go developer',
-    'FastAPI',
-    'Google Cloud',
+    'AI systems engineer',
+    'AI engineer',
+    'AI agents',
+    'MCP server',
+    'Model Context Protocol',
+    'LLM evals',
+    'RAG',
+    'event-driven systems',
     'distributed systems',
-    'portfolio',
+    'TypeScript',
+    'Python',
+    'Go',
+    'Rust',
     'India',
   ],
   authors: [{ name: personal.name, url: personal.url }],
@@ -99,10 +86,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#1432c8' },
-    { media: '(prefers-color-scheme: light)', color: '#f1ecdd' },
+    { media: '(prefers-color-scheme: dark)', color: '#121014' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f5f8' },
   ],
-  colorScheme: 'dark light',
+  colorScheme: 'light dark',
 };
 
 const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
@@ -111,11 +98,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang='en'
-      className={`${fraunces.variable} ${geist.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang='en' className={sora.variable} suppressHydrationWarning>
       <head>
         <ThemeScript />
         {socials.map((s) => (
@@ -125,16 +108,12 @@ export default function RootLayout({
       <body className='min-h-dvh antialiased'>
         <a
           href='#main-content'
-          className='focus:bg-accent focus:text-accent-contrast sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:text-sm'
+          className='focus:bg-primary focus:text-on-primary sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold'
         >
           Skip to content
         </a>
-        <div className='noise-layer' aria-hidden />
         <Nav />
-        <main id='main-content'>{children}</main>
-        <CommandPalette />
-        <HashScroll />
-        <RevealObserver />
+        {children}
         {umamiWebsiteId ? (
           <Script
             src='https://cloud.umami.is/script.js'

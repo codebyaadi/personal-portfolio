@@ -1,82 +1,80 @@
+import {
+  type Icon,
+  BrowserIcon,
+  CloudIcon,
+  CodeIcon,
+  DatabaseIcon,
+  ServerIcon,
+  BrainIcon,
+} from '@/components/icons';
+
 export interface SkillGroup {
   category: string;
+  icon: Icon;
   items: string[];
 }
 
-/** Grouped tech — what actually shows up across my repos and my work. */
+/**
+ * Only what I use now. Never tie an item to a private employer project.
+ */
 export const skillGroups: SkillGroup[] = [
   {
-    category: 'Languages',
+    category: 'AI',
+    icon: BrainIcon,
     items: [
-      'TypeScript',
-      'JavaScript',
-      'Python',
-      'Go',
-      'Rust',
-      'Kotlin',
+      'MCP',
+      'Claude API',
+      'Claude Agent SDK',
+      'OpenAI API',
+      'Gemini API',
+      'LangGraph',
+      'LangChain',
+      'RAG',
+      'Evals',
+      'Model routing',
+      'On-device inference',
+      'Speech-to-text',
+      'Text-to-speech',
     ],
   },
   {
-    category: 'Frontend',
+    category: 'Systems',
+    icon: ServerIcon,
     items: [
-      'React',
-      'Next.js',
-      'Tailwind CSS',
-      'shadcn/ui',
-      'SvelteKit',
-      'Astro',
-      'Ant Design',
-      'React Query',
-    ],
-  },
-  {
-    category: 'Backend',
-    items: [
-      'Node.js',
-      'NestJS',
-      'ElysiaJS',
-      'Better Auth',
+      'Event-driven architecture',
+      'Job queues',
+      'Realtime streaming',
+      'MQTT',
       'FastAPI',
-      'Express',
-      'Spring Boot',
-      'GraphQL',
+      'ElysiaJS',
+      'Node.js',
     ],
+  },
+  {
+    category: 'Languages',
+    icon: CodeIcon,
+    items: ['TypeScript', 'Python', 'Go', 'Rust', 'Kotlin'],
   },
   {
     category: 'Data',
-    items: [
-      'PostgreSQL',
-      'Firestore',
-      'MongoDB',
-      'Redis',
-      'Prisma',
-      'Drizzle',
-      'pgvector',
-      'SQLite',
-      'Kafka',
-    ],
+    icon: DatabaseIcon,
+    items: ['PostgreSQL', 'pgvector', 'Drizzle', 'SQLite', 'Firestore'],
   },
   {
-    category: 'Cloud & Infra',
-    items: [
-      'Google Cloud',
-      'AWS',
-      'Docker',
-      'Turborepo',
-      'Bun',
-      'Vercel',
-      'Netlify',
-    ],
+    category: 'Cloud',
+    icon: CloudIcon,
+    items: ['AWS', 'Google Cloud', 'Docker', 'GitHub Actions'],
   },
   {
-    category: 'AI',
+    category: 'Interfaces',
+    icon: BrowserIcon,
     items: [
-      'MCP',
-      'LangGraph',
-      'Agents & tool use',
-      'OpenAI API',
-      'Google Gemini',
-      'RAG pipelines',
+      'React',
+      'Next.js',
+      'Svelte',
+      'Tailwind CSS',
+      'WebAssembly',
+      'Android',
     ],
   },
 ];

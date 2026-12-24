@@ -7,6 +7,6 @@
 /* SITE */
   Framework: Next.js 16 (App Router)
   Styling: Tailwind CSS v4
-  Type: Fraunces, Geist, Geist Mono
+  Type: Sora
   Hosting: Netlify
-  Standards: HTML5, Schema.org, prefers-reduced-motion
+  Standards: HTML5, Schema.org, WCAG 2.2 AA

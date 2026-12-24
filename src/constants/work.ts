@@ -5,8 +5,9 @@ export interface WorkItem {
   location: string;
   start: string;
   end: string | null;
-  summary: string;
-  stack: string[];
+  /** Leave out summary and stack when the employer's work is private. */
+  summary?: string;
+  stack?: string[];
 }
 
 export const work: WorkItem[] = [
@@ -17,18 +18,6 @@ export const work: WorkItem[] = [
     location: 'Mumbai, India',
     start: 'Sep 2026',
     end: null,
-    summary:
-      'Building across the whole product surface: native Android apps in Kotlin, full-stack web apps on Next.js and Prisma, Python backends, and AI agents and automation with LangChain, LangGraph and MCP. It’s also where I picked up Kotlin.',
-    stack: [
-      'Kotlin',
-      'Android',
-      'Next.js',
-      'Prisma',
-      'Python',
-      'LangChain',
-      'LangGraph',
-      'MCP',
-    ],
   },
   {
     company: 'Landmark Aquatec',
@@ -38,15 +27,15 @@ export const work: WorkItem[] = [
     start: 'May 2024',
     end: 'Sep 2026',
     summary:
-      'Built the web platform behind the company’s water- and sewage-treatment products: real-time dashboards over live plant telemetry (sensors, pumps, valves), status and service reporting, and role-based administration for sites and customers. FastAPI services on Google Cloud with Firestore, behind a React / Next.js front end.',
+      'I built the distributed IoT platform behind their water- and sewage-treatment products. Live readings from sensors, pumps and valves travel over MQTT and AWS IoT Core to Python services, then to dashboards for each site and customer.',
     stack: [
-      'Next.js',
-      'React',
-      'TypeScript',
-      'FastAPI',
       'Python',
+      'FastAPI',
+      'AWS IoT Core',
+      'MQTT',
       'Google Cloud',
       'Firestore',
+      'Next.js',
     ],
   },
 ];

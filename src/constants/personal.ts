@@ -1,42 +1,20 @@
 export const personal = {
   name: 'Aditya Rajbhar',
-  firstName: 'Aditya',
   username: 'codebyaadi',
-  initials: 'AR',
   url: 'https://codebyaadi.com',
-  role: 'Software Engineer',
-  location: 'India',
-  /** Short SEO/description sentence. */
+  role: 'AI Systems Engineer',
+  /** Search and link-preview description. */
   description:
-    'Aditya Rajbhar — a software engineer from India building fast interfaces, honest APIs and systems that scale, across TypeScript, Kotlin, Go and Python.',
-  /** Eyebrow shown above the hero name. */
-  tagline: 'Software Engineer — Full-Stack & Systems — India',
-  /** One-line positioning statement for the hero. */
-  headline:
-    'I build software that holds up under load — considered interfaces, honest APIs, and systems that scale without drama.',
-  /** About-section paragraphs (plain sentences, no markdown). */
+    'Aditya Rajbhar is an AI systems engineer from India. He builds agents, MCP servers and the event-driven systems that keep them reliable.',
+  /** The home page h1, one sentence per line. Keep the name in it. */
+  headline: ['I’m Aditya Rajbhar.', 'I engineer AI systems for production.'],
+  /** Under the headline. */
+  intro:
+    'Agents, MCP servers, and the event-driven backends that run them. I build the part after the demo: permissions, evals, budgets, queues and recovery.',
   about: [
-    'I’m a software engineer from India who likes working the whole depth of the stack — from the pixels people touch down to the queues, workers and databases behind them.',
-    'At BrainFog Technologies I build native Android apps in Kotlin, full-stack web apps on Next.js, Python backends, and AI agents that automate real work. Before that I spent two years on the web platform for Landmark Aquatec’s water-treatment products: real-time dashboards over live plant telemetry, backed by FastAPI services on Google Cloud with Firestore.',
-    'On my own time I build agentic and infrastructure software: Upzy for uptime and attack-surface monitoring, Lookfar for self-hosted watcher agents, Avni, a voice-first assistant with a Kotlin Android app and a Rust core, and Keel, a SaaS starter kit.',
-    'I care about the decisions that don’t show up in a screenshot: where the boundaries are, what the data model actually says, what to leave out, and whether the next person can read it six months from now.',
+    'A model call is the easy part. The engineering is in what surrounds it: what the model may see, what it may do, what it may spend, and what happens when it’s wrong.',
+    'So I treat AI like any other unreliable dependency. Its output gets validated, its access stays narrow, and the rest of the system keeps working without it.',
+    'I work across the whole stack, from Rust and Go services to the screen people touch. Right now I’m learning inference engineering: how to serve models fast without the cost running away.',
   ],
-  /** Compact facts for the About "at a glance" panel. */
-  glance: [
-    { label: 'Based in', value: 'India' },
-    { label: 'Now', value: 'Full Stack Developer @ BrainFog Technologies' },
-    {
-      label: 'Building',
-      value: 'Uptime & security · AI agents · Voice assistants',
-    },
-    {
-      label: 'Reaching for',
-      value: 'TypeScript · Kotlin · Go · Rust · Python · Postgres',
-    },
-  ],
-  /** Shown wherever the site states availability (hero, profile, OG card). */
-  availability: 'Open to side projects',
-  availabilityLong:
-    'Working full-time at BrainFog — open to side projects and collaborations',
   avatarUrl: '/me.jpeg',
 };

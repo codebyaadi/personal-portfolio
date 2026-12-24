@@ -1,30 +1,30 @@
-import { Hero } from '@/components/site/hero';
 import { About } from '@/components/site/about';
-import { Skills } from '@/components/site/skills';
-import { Projects } from '@/components/site/projects';
-import { Experience } from '@/components/site/experience';
-import { Shorts } from '@/components/site/shorts';
-import { Faq } from '@/components/site/faq';
+import { Capabilities } from '@/components/site/capabilities';
 import { Contact } from '@/components/site/contact';
+import { Experience } from '@/components/site/experience';
 import { Footer } from '@/components/site/footer';
+import { Hero } from '@/components/site/hero';
+import { Projects } from '@/components/site/projects';
+import { Writing } from '@/components/site/writing';
 import { JsonLd } from '@/components/json-ld';
 import { homeJsonLd } from '@/lib/structured-data';
 
-// Re-render daily so the career dimension line gains its month.
-export const revalidate = 86400;
+// Re-render hourly so new posts show up on their own.
+export const revalidate = 3600;
 
 export default function HomePage() {
   return (
     <>
       <JsonLd data={homeJsonLd()} />
-      <Hero />
-      <About />
-      <Projects />
-      <Experience />
-      <Skills />
-      <Shorts />
-      <Faq />
-      <Contact />
+      <main id='main-content' tabIndex={-1} className='outline-none'>
+        <Hero />
+        <Capabilities />
+        <Projects />
+        <Experience />
+        <About />
+        <Writing />
+        <Contact />
+      </main>
       <Footer />
     </>
   );

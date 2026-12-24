@@ -1,10 +1,9 @@
-import { faqs } from '@/constants/faq';
 import { personal } from '@/constants/personal';
 import { projects } from '@/constants/projects';
 import { skillGroups } from '@/constants/skills';
 import { socials } from '@/constants/social';
-import { work } from '@/constants/work';
-import type { BlogPost } from '@/constants/blog';
+import { type BlogPost, MEDIUM_URL } from '@/constants/blog';
+import type { HostedPost } from '@/lib/posts';
 
 const site = personal.url;
 
@@ -17,20 +16,14 @@ const person = {
   image: `${site}/me.jpeg`,
   jobTitle: personal.role,
   description: personal.description,
-  worksFor: {
-    '@type': 'Organization',
-    name: work[0]?.company,
-    url: work[0]?.href,
-  },
   address: { '@type': 'PostalAddress', addressCountry: 'IN' },
-  sameAs: socials.map((s) => s.url),
+  sameAs: [...socials.map((s) => s.url), MEDIUM_URL],
   knowsAbout: [
     ...new Set(skillGroups.flatMap((g) => g.items)),
-    'Full-stack web development',
+    'AI agents',
+    'Model Context Protocol',
     'Distributed systems',
-    'Web performance',
-    'IoT dashboards',
-    'API design',
+    'IoT platforms',
   ],
   knowsLanguage: ['en'],
 };
@@ -58,8 +51,7 @@ export function homeJsonLd() {
         url: site,
         name: `${personal.name} — ${personal.role}`,
         isPartOf: { '@id': `${site}/#website` },
-        about: { '@id': `${site}/#person` },
-        primaryImageOfPage: `${site}/opengraph-image`,
+        mainEntity: { '@id': `${site}/#person` },
         inLanguage: 'en',
       },
       {
@@ -77,18 +69,9 @@ export function homeJsonLd() {
             codeRepository: p.links.find((l) => l.label === 'Source')?.href,
             url:
               p.links.find((l) => l.label === 'Live')?.href ?? p.links[0]?.href,
-            programmingLanguage: p.stack,
+            keywords: p.stack.join(', '),
             author: { '@id': `${site}/#person` },
           },
-        })),
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${site}/#faq`,
-        mainEntity: faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
         })),
       },
     ],
@@ -100,21 +83,21 @@ export function blogJsonLd(posts: BlogPost[]) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      person,
       {
         '@type': 'Blog',
         '@id': `${site}/blog#blog`,
         url: `${site}/blog`,
         name: `Writing — ${personal.name}`,
-        description:
-          'Notes on software development, the web platform, and building things.',
+        description: 'Notes on AI, backend systems and the web.',
         author: { '@id': `${site}/#person` },
         publisher: { '@id': `${site}/#person` },
         inLanguage: 'en',
         blogPost: posts.slice(0, 20).map((p) => ({
           '@type': 'BlogPosting',
           headline: p.title,
-          url: p.url,
-          datePublished: p.publishedAt,
+          url: new URL(p.url, site).href,
+          datePublished: new Date(p.publishedAt).toISOString(),
           author: { '@id': `${site}/#person` },
         })),
       },
@@ -128,6 +111,43 @@ export function blogJsonLd(posts: BlogPost[]) {
             name: 'Writing',
             item: `${site}/blog`,
           },
+        ],
+      },
+    ],
+  };
+}
+
+/** JSON-LD graph for a post hosted on this site. */
+export function postJsonLd(post: HostedPost) {
+  const url = `${site}/blog/${post.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      person,
+      {
+        '@type': 'BlogPosting',
+        '@id': `${url}#post`,
+        url,
+        mainEntityOfPage: url,
+        headline: post.title,
+        description: post.description,
+        image: `${url}/opengraph-image/cover`,
+        datePublished: post.date,
+        author: { '@id': `${site}/#person` },
+        publisher: { '@id': `${site}/#person` },
+        inLanguage: 'en',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: site },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Writing',
+            item: `${site}/blog`,
+          },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
         ],
       },
     ],

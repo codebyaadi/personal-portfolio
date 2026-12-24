@@ -7,8 +7,8 @@ const answerEngines = [
   'OAI-SearchBot',
   'ChatGPT-User',
   'ClaudeBot',
-  'Claude-Web',
-  'anthropic-ai',
+  'Claude-User',
+  'Claude-SearchBot',
   'PerplexityBot',
   'Perplexity-User',
   'Google-Extended',
@@ -28,6 +28,5 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: answerEngines, allow: '/' },
     ],
     sitemap: `${personal.url}/sitemap.xml`,
-    host: personal.url,
   };
 }

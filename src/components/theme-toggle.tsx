@@ -1,20 +1,18 @@
 'use client';
 
-import { MoonStar, Sun } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { MoonIcon, SunIcon } from '@/components/icons';
 
 /**
- * Zero-state theme toggle: the icon shown is driven purely by the `.light`
- * class via the Tailwind `light:` variant, so there's nothing to hydrate.
- * Clicking reads the current theme straight from the DOM and flips it.
+ * The icon is driven by the `.dark` class in CSS, so there is nothing to
+ * hydrate. Clicking flips the class and remembers the choice.
  */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle() {
   function toggle() {
-    const isLight = document.documentElement.classList.toggle('light');
+    const dark = document.documentElement.classList.toggle('dark');
     try {
-      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
     } catch {
-      /* storage unavailable — session-only toggle */
+      /* storage unavailable: the choice lasts for this page only */
     }
   }
 
@@ -22,14 +20,11 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type='button'
       onClick={toggle}
-      aria-label='Toggle color theme'
-      className={cn(
-        'border-border text-foreground inline-flex size-9 items-center justify-center rounded-full border transition-colors',
-        className
-      )}
+      aria-label='Switch between light and dark theme'
+      className='text-muted hover:bg-accent hover:text-foreground -mr-3 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-150'
     >
-      <Sun className='light:hidden size-4' aria-hidden />
-      <MoonStar className='light:block hidden size-4' aria-hidden />
+      <MoonIcon className='toggle-icon toggle-moon size-5' aria-hidden />
+      <SunIcon className='toggle-icon toggle-sun size-5' aria-hidden />
     </button>
   );
 }
